@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VUT Textbook Finder - Sport Management & Public Relations</title>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+```
+<script type="text/babel">
+    const { useState } = React;
+
+    // Lucide Icons as SVG components
+    const Search = () => (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+        </svg>
+    );
+
+    const Book = ({ size = 24 }) => (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+    );
+
+    const GraduationCap = ({ size = 24 }) => (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+        </svg>
+    );
+
+    const TrendingDown = ({ size = 20 }) => (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+            <polyline points="17 18 23 18 23 12"></polyline>
+        </svg>
+    );
+
+    const DollarSign = ({ size = 20 }) => (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+    );
+
+    const ExternalLink = ({ size = 16 }) => (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+    );
+
+    const Filter = ({ size = 20 }) => (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+    );
+
+    const VUTTextbookFinder = () => {
+        const [searchTerm, setSearchTerm] = useState('');
+        const [searchType, setSearchType] = useState('title');
+        const [results, setResults] = useState([]);
+        const [filter, setFilter] = useState('all');
+        const [courseFilter, setCourseFilter] = useState('all');
+        const [isSearching, setIsSearching] = useState(false);
+        const [showCourseBooks, setShowCourseBooks] = useState(false);
+
+        const vutTextbooks = [
+            {
+                id: 1,
+                title: "Principles of Sport Management",
+                isbn: "9780702177569",
+                author: "Rudansky Kloppers",
+                edition: "Latest Edition",
+                course: "Sport Management",
+                courseCode: "SPM101",
+                image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=200&h=280&fit=crop",
+                prices: [
+                    { retailer: "Takealot", type: "New", price: 895.00, link: "https://takealot.com", affiliate: true },
+                    { retailer: "Loot.co.za", type: "New", price: 920.00, link: "https://loot.co.za", affiliate: true },
+                    { retailer: "Loot.co.za", type: "Used", price: 650.00, link: "https://loot.co.za", affiliate: true },
+                    { retailer: "VUT Bookstore", type: "New", price: 950.00, link: "#", affiliate: false }
+                ]
+            },
+            {
+                id: 2,
+                title: "Introduction to Recreation and Leisure",
+                isbn: "9780736057844",
+                author: "Human Kinetics",
+                edition: "2006 Edition",
+                course: "Sport Management",
+                courseCode: "SPM102",
+                image: "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=200&h=280&fit=crop",
+                prices: [
+                    { retailer: "Amazon", type: "New", price: 1350.00, link: "https://amazon.com", affiliate: true },
+                    { retailer: "Amazon", type: "Used", price: 799.00, link: "https://amazon.com", affiliate: true },
+                    { retailer: "Loot.co.za", type: "Used", price: 750.00, link: "https://loot.co.za", affiliate: true },
+                    { retailer: "Takealot", type: "New", price: 1299.00, link: "https://takealot.com", affiliate: true }
+                ]
+            },
+            {
+                id: 3,
+                title: "Public Relations: Strategies and Tactics",
+                isbn: "9780134170268",
+                author: "Dennis L. Wilcox, Glen T. Cameron",
+                edition: "11th Edition",
+                course: "Public Relations",
+                courseCode: "PR101",
+                image: "https://images.unsplash.com/photo-1553835973-dec43bfddbeb?w=200&h=280&fit=crop",
+                prices: [
+                    { retailer: "Takealot", type: "New", price: 1550.00, link: "https://takealot.com", affiliate: true },
+                    { retailer: "Amazon", type: "New", price: 1699.00, link: "https://amazon.com", affiliate: true },
+                    { retailer: "Loot.co.za", type: "Used", price: 1050.00, link: "https://loot.co.za", affiliate: true },
+                    { retailer: "VUT Bookstore", type: "New", price: 1600.00, link: "#", affiliate: false }
+                ]
+            },
+            {
+                id: 4,
+                title: "Sport Marketing",
+                isbn: "9781492576396",
+                author: "Windy Dees, Patrick Walsh",
+                edition: "5th Edition",
+                course: "Sport Management",
+                courseCode: "SPM103",
+                image: "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=200&h=280&fit=crop",
+                prices: [
+                    { retailer: "Takealot", type: "New", price: 1399.00, link: "https://takealot.com", affiliate: true },
+                    { retailer: "Amazon", type: "New", price: 1520.00, link: "https://amazon.com", affiliate: true },
+                    { retailer: "Loot.co.za", type: "Used", price: 950.00, link: "https://loot.co.za", affiliate: true }
+                ]
+            },
+            {
+                id: 5,
+                title: "Effective Public Relations",
+                isbn: "9780132720984",
+                author: "Scott M. Cutlip, Allen H. Center",
+                edition: "11th Edition",
+                course: "Public Relations",
+                courseCode: "PR102",
+                image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=200&h=280&fit=crop",
+                prices: [
+                    { retailer: "Takealot", type: "New", price: 1450.00, link: "https://takealot.com", affiliate: true },
+                    { retailer: "Loot.co.za", type: "Used", price: 999.00, link: "https://loot.co.za", affiliate: true },
+                    { retailer: "Amazon", type: "New", price: 1599.00, link: "https://amazon.com", affiliate: true },
+                    { retailer: "StudentHub", type: "Rental", price: 550.00, link: "#", affiliate: false }
+                ]
+            },
+            {
+                id: 6,
+                title: "Business Communication Today",
+                isbn: "9780134562186",
+                author: "Courtland L. Bovée, John V. Thill",
+                edition: "14th Edition",
+                course: "Both Programs",
+                courseCode: "COM101",
+                image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=200&h=280&fit=crop",
+                prices: [
+                    { retailer: "Takealot", type: "New", price: 1250.00, link: "https://takealot.com", affiliate: true },
+                    { retailer: "Loot.co.za", type: "Used", price: 850.00, link: "https://loot.co.za", affiliate: true },
+                    { retailer: "Amazon", type: "New", price: 1380.00, link: "https://amazon.com", affiliate: true }
+                ]
+            },
+            {
+                id: 7,
+                title: "Introduction to Research Methods",
+                isbn: "9780199689453",
+                author: "Keith F. Punch",
+                edition: "3rd Edition",
+                course: "Both Programs",
+                courseCode: "RES101",
+                image: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=200&h=280&fit=crop",
+                prices: [
+                    { retailer: "Takealot", type: "New", price: 899.00, link: "https://takealot.com", affiliate: true },
+                    { retailer: "Loot.co.za", type: "Used", price: 599.00, link: "https://loot.co.za", affiliate: true },
+                    { retailer: "VUT Bookstore", type: "New", price: 950.00, link: "#", affiliate: false }
+                ]
+            }
+        ];
+
+        const handleSearch = () => {
+            setIsSearching(true);
+            setTimeout(() => {
+                const filtered = vutTextbooks.filter(book => 
+                    book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    book.isbn.includes(searchTerm) ||
+                    book.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    book.courseCode.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+                setResults(filtered.length > 0 ? filtered : vutTextbooks);
+                setIsSearching(false);
+                setShowCourseBooks(false);
+            }, 600);
+        };
+
+        const showCourseTextbooks = (course) => {
+            setCourseFilter(course);
+            setShowCourseBooks(true);
+            const filtered = course === 'all' 
+                ? vutTextbooks 
+                : vutTextbooks.filter(book => book.course === course || book.course === 'Both Programs');
+            setResults(filtered);
+        };
+
+        const getFilteredPrices = (prices) => {
+            if (filter === 'all') return prices;
+            return prices.filter(p => p.type.toLowerCase() === filter);
+        };
+
+        const getLowestPrice = (prices) => {
+            return Math.min(...prices.map(p => p.price));
+        };
+
+        const calculateSavings = (book) => {
+            const allPrices = book.prices.map(p => p.price);
+            const highest = Math.max(...allPrices);
+            const lowest = Math.min(...allPrices);
+            return highest - lowest;
+        };
+
+        return (
+            <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-green-50">
+                <div className="bg-gradient-to-r from-orange-600 to-orange-700 shadow-lg">
+                    <div className="max-w-6xl mx-auto px-4 py-6">
+                        <div className="flex items-center gap-3 mb-2">
+                            <GraduationCap size={36} />
+                            <div>
+                                <h1 className="text-3xl font-bold text-white">VUT Textbook Finder</h1>
+                                <p className="text-orange-100 text-sm">Vaal University of Technology</p>
+                            </div>
+                        </div>
+                        <p className="text-white text-sm mt-2">Sport Management & Public Relations • First Year Textbooks</p>
+                    </div>
+                </div>
+
+                <div className="max-w-6xl mx-auto px-4 py-6">
+                    <div className="bg-white rounded-xl shadow-md p-6 mb-6">
+                        <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                            <Filter size={20} />
+                            Browse by Course
+                        </h2>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <button
+                                onClick={() => showCourseTextbooks('all')}
+                                className="p-4 border-2 border-orange-500 rounded-lg hover:bg-orange-50 transition-colors text-left"
+                            >
+                                <div className="font-semibold text-orange-700">All Courses</div>
+                                <div className="text-sm text-gray-600">View all textbooks</div>
+                            </button>
+                            <button
+                                onClick={() => showCourseTextbooks('Sport Management')}
+                                className="p-4 border-2 border-green-500 rounded-lg hover:bg-green-50 transition-colors text-left"
+                            >
+                                <div className="font-semibold text-green-700">Sport Management</div>
+                                <div className="text-sm text-gray-600">SPM courses</div>
+                            </button>
+                            <button
+                                onClick={() => showCourseTextbooks('Public Relations')}
+                                className="p-4 border-2 border-blue-500 rounded-lg hover:bg-blue-50 transition-colors text-left"
+                            >
+                                <div className="font-semibold text-blue-700">Public Relations</div>
+                                <div className="text-sm text-gray-600">PR courses</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-xl shadow-md p-6 mb-8">
+                        <div className="flex flex-col md:flex-row gap-4 mb-4">
+                            <select 
+                                value={searchType}
+                                onChange={(e) => setSearchType(e.target.value)}
+                                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            >
+                                <option value="title">Book Title</option>
+                                <option value="isbn">ISBN</option>
+                                <option value="author">Author</option>
+                                <option value="course">Course Code</option>
+                            </select>
+                            
+                            <div className="flex-1 relative">
+                                <input
+                                    type="text"
+                                    placeholder={`Search by ${searchType}... (e.g., SPM101, PR102)`}
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                                    className="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                                />
+                                <div className="absolute left-4 top-3.5 text-gray-400">
+                                    <Search />
+                                </div>
+                            </div>
+                            
+                            <button
+                                onClick={handleSearch}
+                                disabled={isSearching}
+                                className="px-8 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:bg-gray-400 font-medium shadow-md"
+                            >
+                                {isSearching ? 'Searching...' : 'Search'}
+                            </button>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                            {['all', 'new', 'used', 'rental'].map(f => (
+                                <button
+                                    key={f}
+                                    onClick={() => setFilter(f)}
+                                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                                        filter === f 
+                                            ? 'bg-orange-600 text-white' 
+                                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                    }`}
+                                >
+                                    {f.charAt(0).toUpperCase() + f.slice(1)} {f === 'all' ? 'Options' : ''}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {results.length > 0 && (
+                        <div className="space-y-6">
+                            {results.map((book) => {
+                                const filteredPrices = getFilteredPrices(book.prices);
+                                const lowestPrice = getLowestPrice(filteredPrices);
+                                const savings = calculateSavings(book);
+                                
+                                return (
+                                    <div key={book.id} className="bg-white rounded-xl shadow-lg overflow-hidden border-l-4 border-orange-500">
+                                        <div className="p-6">
+                                            <div className="flex flex-col md:flex-row gap-6">
+                                                <img 
+                                                    src={book.image} 
+                                                    alt={book.title}
+                                                    className="w-32 h-44 object-cover rounded-lg shadow-md"
+                                                />
+                                                
+                                                <div className="flex-1">
+                                                    <div className="flex flex-wrap gap-2 mb-3">
+                                                        <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                                                            book.course === 'Sport Management' ? 'bg-green-100 text-green-700' :
+                                                            book.course === 'Public Relations' ? 'bg-blue-100 text-blue-700' :
+                                                            'bg-purple-100 text-purple-700'
+                                                        }`}>
+                                                            {book.course}
+                                                        </span>
+                                                        <span className="px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-700">
+                                                            {book.courseCode}
+                                                        </span>
+                                                    </div>
+                                                    <h2 className="text-2xl font-bold text-gray-900 mb-2">{book.title}</h2>
+                                                    <p className="text-gray-600 mb-1">{book.author}</p>
+                                                    <p className="text-sm text-gray-500 mb-4">{book.edition} • ISBN: {book.isbn}</p>
+                                                    
+                                                    <div className="flex flex-wrap gap-3">
+                                                        <div className="flex items-center gap-2 bg-green-50 text-green-700 px-4 py-2 rounded-lg">
+                                                            <TrendingDown size={20} />
+                                                            <span className="font-semibold">From R{lowestPrice.toFixed(2)}</span>
+                                                        </div>
+                                                        <div className="flex items-center gap-2 bg-orange-50 text-orange-700 px-4 py-2 rounded-lg">
+                                                            <DollarSign size={20} />
+                                                            <span className="font-semibold">Save up to R{savings.toFixed(2)}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="mt-6 overflow-x-auto">
+                                                <table className="w-full">
+                                                    <thead>
+                                                        <tr className="border-b-2 border-gray-200">
+                                                            <th className="text-left py-3 px-4 font-semibold text-gray-700">Retailer</th>
+                                                            <th className="text-left py-3 px-4 font-semibold text-gray-700">Condition</th>
+                                                            <th className="text-left py-3 px-4 font-semibold text-gray-700">Price</th>
+                                                            <th className="text-left py-3 px-4 font-semibold text-gray-700"></th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {filteredPrices
+                                                            .sort((a, b) => a.price - b.price)
+                                                            .map((price, idx) => (
+                                                            <tr key={idx} className={`border-b border-gray-100 hover:bg-gray-50 ${price.price === lowestPrice ? 'bg-green-50' : ''}`}>
+                                                                <td className="py-4 px-4 font-medium text-gray-900">{price.retailer}</td>
+                                                                <td className="py-4 px-4">
+                                                                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                                                                        price.type === 'New' ? 'bg-blue-100 text-blue-700' :
+                                                                        price.type === 'Used' ? 'bg-amber-100 text-amber-700' :
+                                                                        'bg-purple-100 text-purple-700'
+                                                                    }`}>
+                                                                        {price.type}
+                                                                    </span>
+                                                                </td>
+                                                                <td className="py-4 px-4">
+                                                                    <span className="text-xl font-bold text-gray-900">R{price.price.toFixed(2)}</span>
+                                                                </td>
+                                                                <td className="py-4 px-4">
+                                                                    <a
+                                                                        href={price.link}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        className="inline-flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors text-sm font-medium shadow-sm"
+                                                                    >
+                                                                        View Deal
+                                                                        <ExternalLink size={16} />
+                                                                    </a>
+                                                                </td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {results.length === 0 && !isSearching && !showCourseBooks && (
+                        <div className="bg-white rounded-xl shadow-lg p-12 text-center">
+                            <Book size={64} />
+                            <h3 className="text-xl font-semibold text-gray-700 mb-2 mt-4">Find Your VUT Textbooks</h3>
+                            <p className="text-gray-500 mb-4">Search by title, ISBN, author, or course code</p>
+                            <p className="text-sm text-gray-400">Or browse by course using the buttons above</p>
+                        </div>
+                    )}
+                </div>
+
+                <div className="max-w-6xl mx-auto px-4 py-8 text-center text-sm text-gray-600 border-t border-gray-200">
+                    <p className="font-semibold text-orange-700 mb-2">💰 Save Money on Your VUT Textbooks!</p>
+                    <p>Compare prices from Takealot, Loot, Amazon, and more</p>
+                    <p className="mt-3 text-xs">We may earn a commission from purchases made through our affiliate links.</p>
+                    <p className="mt-2 text-xs text-gray-500">Not affiliated with Vaal University of Technology</p>
+                </div>
+            </div>
+        );
+    };
+
+    ReactDOM.render(<VUTTextbookFinder />, document.getElementById('root'));
+</script>
+```
+
+</body>
+</html>
